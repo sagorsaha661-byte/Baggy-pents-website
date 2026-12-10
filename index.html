@@ -363,7 +363,8 @@
                     <div class="text-[11px] text-slate-400">Delivery ৳80</div>
                   </div>
                 </label>
-                <label class="cursor-pointer">
+                <label
+                  class="cursor-pointer">
                   <input type="radio" name="deliveryArea" value="130" onchange="updateOrderTotal()" class="peer sr-only">
                   <div class="p-2.5 rounded-xl bg-[#0B101B] border border-white/10 peer-checked:border-[#7BA7E1] peer-checked:bg-[#7BA7E1]/10 transition text-center">
                     <div class="text-xs font-bold text-white">Outside Dhaka</div>
@@ -405,4 +406,534 @@
             </div>
 
             <!-- Total Breakdown -->
-            <div class="pt-2 border-t borde
+            <div class="pt-2 border-t border-white/[0.08] flex items-center justify-between text-sm">
+              <span class="text-slate-400">Total Payable (incl. delivery):</span>
+              <span class="text-lg font-black text-[#F5B942]" id="orderGrandTotal">৳1,630</span>
+            </div>
+
+            <button type="submit" 
+              class="w-full py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-[0.99] text-[#0B101B] font-extrabold text-sm transition shadow-lg">
+              Confirm Order
+            </button>
+          </form>
+        </div>
+
+        <!-- Instant Visual Order Confirmation View -->
+        <div id="orderSuccessView" class="hidden py-6 text-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Order Confirmed</span>
+          <h3 class="text-xl font-black text-white mt-1">Thank You, <span id="confirmCustName">Customer</span>!</h3>
+          <p class="text-xs text-slate-300 mt-2 max-w-[300px] mx-auto leading-relaxed" id="confirmSummaryText">
+            Your order has been received. Our team will call you shortly to confirm dispatch.
+          </p>
+          <div class="mt-4 p-3 rounded-2xl bg-[#0B101B] border border-white/[0.06] text-xs text-slate-400" id="confirmOrderId">
+            Order ID: #BC-4829
+          </div>
+          <button type="button" onclick="closeOrderModal()" 
+            class="mt-6 w-full py-3.5 rounded-full bg-[#F5B942] text-[#0B101B] font-extrabold text-sm">
+            Continue Shopping
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. PRODUCT & CATEGORY DATABASE
+    // ==========================================
+    const CATEGORIES = [
+      {
+        id: 'washed',
+        name: 'Washed Baggy',
+        image: 'https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=700&q=85',
+        cropClass: 'object-[50%_75%]'
+      },
+      {
+        id: 'light',
+        name: 'Light Baggy',
+        image: 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=700&q=85',
+        cropClass: 'object-[50%_78%]'
+      },
+      {
+        id: 'black',
+        name: 'Black Baggy',
+        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=700&q=85',
+        cropClass: 'object-[50%_72%]'
+      },
+      {
+        id: 'double-pocket',
+        name: 'Double Pocket Baggy',
+        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=85',
+        cropClass: 'object-[50%_75%]'
+      },
+      {
+        id: 'cargo',
+        name: 'Cargo Baggy',
+        image: 'https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=700&q=85',
+        cropClass: 'object-[50%_75%]'
+      },
+      {
+        id: 'ripped',
+        name: 'Ripped Baggy',
+        image: 'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=700&q=85',
+        cropClass: 'object-[50%_72%]'
+      }
+    ];
+
+    const PRODUCTS = [
+            // Washed Baggy
+      {
+        id: 'w1',
+        category: 'washed',
+        title: 'Vintage Indigo Washed Baggy',
+        subtitle: '13.5oz Enzyme Wash • Relaxed Drop',
+        price: 1650,
+        genders: ['Male', 'Universal'],
+        sizes: ['28', '30', '32', '34', '36'],
+        image: 'https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'w2',
+        category: 'washed',
+        title: 'Charcoal Acid Wash Wide Denim',
+        subtitle: '100% Rigid Cotton • Street Fit',
+        price: 1750,
+        genders: ['Male', 'Female', 'Universal'],
+        sizes: ['28', '30', '32', '34', '38'],
+        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'w3',
+        category: 'washed',
+        title: 'Retro Fade Loose Denim',
+        subtitle: 'Soft Washed Twill • Wide Leg',
+        price: 1600,
+        genders: ['Female', 'Universal'],
+        sizes: ['28', '30', '32'],
+        image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=85'
+      },
+
+      // Light Baggy
+      {
+        id: 'l1',
+        category: 'light',
+        title: 'Ice Blue Cloud Baggy Denim',
+        subtitle: '12oz Light Wash • Airy Drape',
+        price: 1590,
+        genders: ['Male', 'Female', 'Universal'],
+        sizes: ['28', '30', '32', '34'],
+        image: 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'l2',
+        category: 'light',
+        title: 'Sandstone Ecru Wide Chino',
+        subtitle: '100% Brushed Cotton • Clean Hem',
+        price: 1550,
+        genders: ['Male', 'Universal'],
+        sizes: ['30', '32', '34', '36', '38'],
+        image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=85'
+      },
+
+      // Black Baggy
+      {
+        id: 'b1',
+        category: 'black',
+        title: 'Jet Black Relaxed Baggy',
+        subtitle: '100% Cotton • Heavyweight Fit',
+        price: 1550,
+        genders: ['Male', 'Female', 'Universal'],
+        sizes: ['28', '30', '32', '34', '36', '38'],
+        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'b2',
+        category: 'black',
+        title: 'Obsidian Denim Loose Straight',
+        subtitle: '14oz Sulfur Black • Deep Pockets',
+        price: 1690,
+        genders: ['Male', 'Universal'],
+        sizes: ['30', '32', '34', '36'],
+        image: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=85'
+      },
+
+      // Double Pocket Baggy
+      {
+        id: 'dp1',
+        category: 'double-pocket',
+        title: 'Utility Double-Knee Carpenter',
+        subtitle: 'Heavy Duck Canvas • Reinforced Stitch',
+        price: 1850,
+        genders: ['Male', 'Universal'],
+        sizes: ['28', '30', '32', '34', '36'],
+        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'dp2',
+        category: 'double-pocket',
+        title: 'Dual-Pocket Dark Indigo Workwear',
+        subtitle: '13oz Raw Denim • Boxy Silhouette',
+        price: 1790,
+        genders: ['Male', 'Female', 'Universal'],
+        sizes: ['28', '30', '32', '34'],
+        image: 'https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?auto=format&fit=crop&w=900&q=85'
+      },
+
+      // Cargo Baggy
+      {
+        id: 'c1',
+        category: 'cargo',
+        title: 'Olive Parachute 6-Pocket Cargo',
+        subtitle: 'Ripstop Cotton • Adjustable Ankle Cinch',
+        price: 1750,
+        genders: ['Male', 'Female', 'Universal'],
+        sizes: ['28', '30', '32', '34', '36', '38'],
+        image: 'https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'c2',
+        category: 'cargo',
+        title: 'Slate Tactical Wide Cargo',
+        subtitle: 'Heavy Twill • Gusseted Side Pockets',
+        price: 1800,
+        genders: ['Male', 'Universal'],
+        sizes: ['30', '32', '34', '36'],
+        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=85'
+      },
+
+      // Ripped Baggy
+      {
+        id: 'r1',
+        category: 'ripped',
+        title: 'Distressed Knee Street Baggy',
+        subtitle: '13oz Vintage Blue • Hand-Frayed Cuts',
+        price: 1720,
+        genders: ['Male', 'Female', 'Universal'],
+        sizes: ['28', '30', '32', '34'],
+        image: 'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        id: 'r2',
+        category: 'ripped',
+        title: 'Shredded Slash Wide Denim',
+        subtitle: '100% Cotton • Raw Stacked Hem',
+        price: 1780,
+        genders: ['Female', 'Universal'],
+        sizes: ['28', '30', '32', '36'],
+        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85'
+      }
+    ];
+
+    const SIZES = ['All sizes', '28', '30', '32', '34', '36', '38'];
+
+    // ==========================================
+    // 2. APPLICATION STATE
+    // ==========================================
+        let state = {
+      gender: 'Universal',
+      size: 'All sizes',
+      activeCategory: null,
+      selectedProductForOrder: null
+    };
+
+    // ==========================================
+    // 3. FILTER & HOME GRID RENDERING
+    // ==========================================
+    function getFilteredProducts(categoryId) {
+      return PRODUCTS.filter(item => {
+        const matchCat = item.category === categoryId;
+        const matchGender = item.genders.includes(state.gender);
+        const matchSize = state.size === 'All sizes' || item.sizes.includes(state.size);
+        return matchCat && matchGender && matchSize;
+      });
+    }
+
+    function setGender(gender) {
+      state.gender = gender;
+      document.querySelectorAll('.gender-btn').forEach(btn => {
+        if (btn.dataset.gender === gender) {
+          btn.className = 'gender-btn py-2 text-xs font-bold rounded-full transition-all duration-200 bg-[#7BA7E1] text-[#0B101B] shadow-sm';
+        } else {
+          btn.className = 'gender-btn py-2 text-xs font-semibold rounded-full transition-all duration-200 text-slate-400 hover:text-white';
+        }
+      });
+      renderCategories();
+    }
+
+    function setSize(size) {
+      state.size = size;
+      renderSizePills();
+      renderCategories();
+    }
+
+    function renderSizePills() {
+      const container = document.getElementById('sizePillsContainer');
+      container.innerHTML = SIZES.map(sz => {
+        const isActive = state.size === sz;
+        return `
+          <button type="button" onclick="setSize('${sz}')"
+            class="px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 ${
+              isActive 
+                ? 'bg-white text-[#0B101B] shadow-md scale-[1.02]' 
+                : 'bg-[#141C2B] text-slate-300 border border-white/[0.08] hover:border-white/25'
+            }">
+            ${sz}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategories() {
+      const summaryEl = document.getElementById('activeFilterSummary');
+      summaryEl.textContent = `${state.gender} · ${state.size === 'All sizes' ? 'all sizes' : 'size ' + state.size}`;
+
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const matchingItems = getFilteredProducts(cat.id);
+        const count = matchingItems.length;
+
+        return `
+          <button type="button" onclick="openCategoryFeed('${cat.id}')"
+            class="group text-left bg-[#141C2B] rounded-2xl overflow-hidden border border-white/[0.07] hover:border-white/20 active:scale-[0.98] transition-all duration-200 flex flex-col shadow-lg">
+            <!-- Tightly Framed Pants Fit Image (Waist to Sneakers) -->
+            <div class="w-full aspect-[4/4.2] bg-[#0e1522] overflow-hidden relative">
+              <img 
+                src="${cat.image}" 
+                onerror="this.src='https://placehold.co/400x420/141C2B/F8FAFC?text=${encodeURIComponent(cat.name)}'"
+                alt="${cat.name}" 
+                class="w-full h-full object-cover ${cat.cropClass} group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#141C2B] to-transparent opacity-60"></div>
+            </div>
+            
+            <!-- Card Footer -->
+            <div class="p-3 flex items-center justify-between gap-1.5 flex-1">
+              <span class="text-[13px] font-bold text-white leading-tight line-clamp-2">${cat.name}</span>
+              <span class="shrink-0 text-[10.5px] font-semibold px-2 py-1 rounded-full ${
+                count > 0 
+                  ? 'bg-[#7BA7E1]/15 text-[#7BA7E1] border border-[#7BA7E1]/25' 
+                  : 'bg-white/5 text-slate-500'
+              }">
+                ${count} available
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+        // 4. FULL-SCREEN TIKTOK/REELS SWIPE FEED
+    // ==========================================
+    function openCategoryFeed(categoryId) {
+      const cat = CATEGORIES.find(c => c.id === categoryId);
+      let items = getFilteredProducts(categoryId);
+
+      // Fallback if strict filter has 0 items: show all items in category so user never hits a dead end
+      let showingFallback = false;
+      if (items.length === 0) {
+        items = PRODUCTS.filter(p => p.category === categoryId);
+        showingFallback = true;
+      }
+
+      state.activeCategory = cat;
+      document.getElementById('feedCategoryTitle').textContent = cat.name;
+      document.getElementById('feedFilterSubtitle').textContent = showingFallback
+        ? `Showing all ${cat.name} · Swipe`
+        : `${state.gender} · ${state.size} · Swipe`;
+      document.getElementById('feedSlideCounter').textContent = `1 / ${items.length}`;
+
+      const reelContainer = document.getElementById('reelContainer');
+      reelContainer.innerHTML = items.map((prod, idx) => {
+        const displaySize = state.size !== 'All sizes' && prod.sizes.includes(state.size)
+          ? state.size
+          : prod.sizes[1] || prod.sizes[0];
+
+        return `
+          <div class="reel-slide" data-index="${idx}">
+            <img 
+              src="${prod.image}" 
+              onerror="this.src='https://placehold.co/600x900/0B101B/F8FAFC?text=${encodeURIComponent(prod.title)}'"
+              alt="${prod.title}" 
+              class="w-full h-full object-cover object-center"
+            />
+
+            <!-- Dark Bottom Gradient Overlay for Crisp Readability -->
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B101B] via-[#0B101B]/55 to-transparent pointer-events-none"></div>
+
+            <!-- Bottom Product Info & Unobstructed Order CTA -->
+            <div class="absolute inset-x-0 bottom-0 px-5 pb-7 pt-16 flex flex-col justify-end">
+              <div class="mb-3">
+                <h4 class="text-xl font-black text-white tracking-tight leading-snug">${prod.title}</h4>
+                <p class="text-xs text-slate-300 font-medium mt-0.5">${prod.subtitle}</p>
+              </div>
+
+              <div class="flex items-end justify-between gap-4">
+                <div>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-[11px] font-bold tracking-wider text-slate-300 uppercase">SIZE</span>
+                    <span class="text-xl font-black text-white">${displaySize}</span>
+                  </div>
+                  <div class="text-2xl font-black text-white tracking-tight mt-0.5">
+                    ৳${prod.price.toLocaleString()}
+                  </div>
+                </div>
+
+                <!-- Prominent Warm Yellow-Gold Order Button -->
+                <button type="button" onclick="openOrderModal('${prod.id}', '${displaySize}')"
+                  class="px-8 py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-95 text-[#0B101B] font-extrabold text-[15px] shadow-[0_8px_25px_rgba(245,185,66,0.35)] transition">
+                  Order
+                </button>
+              </div>
+
+              <!-- Swipe Up Indicator -->
+              ${items.length > 1 ? `
+                <div class="mt-4 text-center animate-swipe pointer-events-none">
+                  <span class="text-[11px] font-medium text-slate-300/90 tracking-wide">
+                    ${idx < items.length - 1 ? 'Swipe up for next ⌃' : 'End of collection'}
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Reset scroll & show overlay
+      reelContainer.scrollTop = 0;
+      document.getElementById('swipeFeedOverlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      // Track active slide index on scroll
+      reelContainer.onscroll = () => {
+        const slideHeight = reelContainer.clientHeight;
+        if (slideHeight > 0) {
+          const currentIndex = Math.round(reelContainer.scrollTop / slideHeight) + 1;
+          document.getElementById('feedSlideCounter').textContent = `${Math.min(currentIndex, items.length)} / ${items.length}`;
+        }
+      };
+    }
+
+    function closeSwipeFeed() {
+      document.getElementById('swipeFeedOverlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // ==========================================
+    // 5. SIZE GUIDE BOTTOM-SHEET MODAL
+    // ==========================================
+    function openSizeGuide() {
+      const modal = document.getElementById('sizeGuideModal');
+      const backdrop = document.getElementById('sizeGuideBackdrop');
+      const panel = document.getElementById('sizeGuidePanel');
+
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeSizeGuide() {
+      const modal = document.getElementById('sizeGuideModal');
+      const backdrop = document.getElementById('sizeGuideBackdrop');
+      const panel = document.getElementById('sizeGuidePanel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    // ==========================================
+    // 6. QUICK ORDER CHECKOUT MODAL
+    // ==========================================
+    function openOrderModal(productId, defaultSize) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      state.selectedProductForOrder = prod;
+
+      // Reset views
+      document.getElementById('orderFormView').classList.remove('hidden');
+      document.getElementById('orderSuccessView').classList.add('hidden');
+
+      // Populate product info
+      document.getElementById('orderProductTitle').textContent = prod.title;
+      document.getElementById('orderProductSubtitle').textContent = prod.subtitle;
+      document.getElementById('orderProductThumb').src = prod.image;
+      document.getElementById('orderProductPrice').textContent = `৳${prod.price.toLocaleString()}`;
+
+      const sizeSelect = document.getElementById('orderSizeSelect');
+      sizeSelect.innerHTML = prod.sizes.map(sz => 
+        `<option value="${sz}" ${sz === defaultSize ? 'selected' : ''}>Waist ${sz}"</option>`
+      ).join('');
+
+      updateOrderTotal();
+
+      const modal = document.getElementById('orderModal');
+      const backdrop = document.getElementById('orderBackdrop');
+      const panel = document.getElementById('orderPanel');
+
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function updateOrderTotal() {
+      if (!state.selectedProductForOrder) return;
+            const deliveryInput = document.querySelector('input[name="deliveryArea"]:checked');
+      const deliveryFee = deliveryInput ? parseInt(deliveryInput.value, 10) : 80;
+      const grandTotal = state.selectedProductForOrder.price + deliveryFee;
+      document.getElementById('orderGrandTotal').textContent = `৳${grandTotal.toLocaleString()}`;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const size = document.getElementById('orderSizeSelect').value;
+      const payment = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const total = document.getElementById('orderGrandTotal').textContent;
+
+      const randomOrderId = '#BC-' + Math.floor(1000 + Math.random() * 9000);
+
+      document.getElementById('confirmCustName').textContent = name;
+      document.getElementById('confirmSummaryText').textContent = 
+        `Your order for ${state.selectedProductForOrder.title} (Size ${size}) via ${payment} (${total}) is confirmed. We will contact ${phone} shortly.`;
+      document.getElementById('confirmOrderId').textContent = `Order Reference: ${randomOrderId}`;
+
+      document.getElementById('orderFormView').classList.add('hidden');
+      document.getElementById('orderSuccessView').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      const backdrop = document.getElementById('orderBackdrop');
+      const panel = document.getElementById('orderPanel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    // Initialize UI on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSizePills();
+      renderCategories();
+    });
+  </script>
+  </body>
+</html>
+```
