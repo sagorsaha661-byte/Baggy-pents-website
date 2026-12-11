@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +35,6 @@
       border-right: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    /* Hide Scrollbars cleanly */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -61,9 +59,16 @@
       position: relative;
       overflow: hidden;
       background-color: #0B101B;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, filter 0.6s ease;
     }
 
-    /* Subtle bounce animation for Swipe Up prompt */
+    /* Unique Vanish / Sold-Out Disappearing Animation */
+    .slide-vanishing {
+      transform: scale(0.76) translateY(-90px) rotate(-3deg);
+      opacity: 0;
+      filter: blur(12px) brightness(1.6);
+      pointer-events: none;
+    }
     @keyframes swipeBounce {
       0%, 100% { transform: translateY(0); opacity: 0.75; }
       50% { transform: translateY(-5px); opacity: 1; }
@@ -72,12 +77,29 @@
       animation: swipeBounce 1.8s infinite ease-in-out;
     }
 
-    /* Bottom Sheet Modal Animation */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.2); opacity: 0; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+
+    /* Fixed Bottom Sheet Transitions (No Blank Screen Bug) */
     .sheet-backdrop {
-      transition: opacity 0.28s ease;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.active {
+      opacity: 1;
     }
     .sheet-panel {
+      transform: translateY(100%);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-panel.active {
+      transform: translateY(0%);
     }
   </style>
 </head>
@@ -88,10 +110,26 @@
     <!-- 1. TOP STICKY HEADER & GENDER TOGGLE -->
     <header class="sticky top-0 z-30 bg-[#0B101B]/95 backdrop-blur-md border-b border-white/[0.06] px-4 pt-3.5 pb-3">
       <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-2">
+          <!-- Long-press or tap Admin gear to open Easy Product Entry & Order Rules -->
           <span class="text-lg font-black tracking-tight text-white">BAGGY CO.</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5B942]/15 text-[#F5B942] border border-[#F5B942]/30">
+            100% BAGGY
+          </span>
         </div>
-        <span class="text-[11px] font-semibold tracking-widest text-slate-400 uppercase">BAGGY PANTS ONLY</span>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openSizeGuide()"
+            class="text-[11px] font-semibold text-slate-300 hover:text-white bg-white/[0.06] px-2.5 py-1 rounded-full border border-white/10 transition">
+            Size Chart
+          </button>
+          <button type="button" onclick="openAdminPanel()" title="Seller Panel: Add Pants & Order Rules"
+            class="w-7 h-7 rounded-full bg-[#141C2B] hover:bg-white/10 border border-white/10 flex items-center justify-center text-[#F5B942] transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Segmented Gender Toggle Pill Bar -->
@@ -111,114 +149,102 @@
       </div>
     </header>
 
-    <!-- 2. EDITORIAL HERO BANNER -->
+    <!-- 2. CLEAN EDITORIAL HERO BANNER -->
     <section class="px-4 pt-4">
-      <div class="relative w-full h-[270px] rounded-2xl overflow-hidden bg-[#141C2B] border border-white/[0.08] shadow-xl">
-        <!-- Editorial Street-Style Baggy Pants Photo positioned to the right -->
+      <div class="relative w-full h-[235px] rounded-2xl overflow-hidden bg-[#141C2B] border border-white/[0.08] shadow-xl">
         <img 
           src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85" 
           onerror="this.src='https://placehold.co/800x600/141C2B/F8FAFC?text=BAGGY+CO.'"
-          alt="Editorial Baggy Cargo Fit" 
+          alt="Baggy Pants Collection" 
           class="w-full h-full object-cover object-[75%_35%] scale-105"
         />
-        <!-- High-Contrast Left Dark Navy Gradient Overlay -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0B101B] via-[#0B101B]/88 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0B101B]/60 via-transparent to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0B101B] via-[#0B101B]/85 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0B101B]/70 via-transparent to-transparent"></div>
 
-        <!-- Hero Copy -->
-        <div class="absolute inset-0 p-5 flex flex-col justify-center max-w-[66%]">
-          <h1 class="text-[31px] leading-[1.06] font-black tracking-tight text-white mb-2.5">
-            Only<br>Baggy.<br>Nothing<br>Else.
+        <div class="absolute inset-0 p-5 flex flex-col justify-center max-w-[70%]">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F5B942] mb-1.5">
+            Exclusive Pant Drop
+          </span>
+          <h1 class="text-[28px] leading-[1.06] font-black tracking-tight text-white mb-2">
+            Only Baggy.<br>Nothing Else.
           </h1>
-          <p class="text-[12.5px] leading-relaxed text-slate-300 font-normal">
-            Pick your size, open a category, swipe through the pants, and order.
+          <p class="text-[12px] leading-relaxed text-slate-300">
+            Tap any category below, swipe through 4s fit reels, and claim yours before it vanishes.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 3. WAIST SIZE FILTER SECTION -->
+    <!-- 3. SHOP BY CATEGORY (CLEAN, FOCUSED HOME GRID) -->
     <section class="px-4 pt-6">
-      <div class="flex items-center justify-between mb-1">
-        <h2 class="text-[17px] font-bold text-white tracking-tight">What is your waist size?</h2>
-        <button type="button" onclick="openSizeGuide()" 
-          class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5B942] bg-[#F5B942]/10 hover:bg-[#F5B942]/20 border border-[#F5B942]/30 px-2.5 py-1 rounded-full transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18M7 6v3m5-3v3m5-3v3" />
-          </svg>
-          Size Guide
-        </button>
+      <div class="flex items-center justify-between mb-3.5">
+        <div>
+          <h2 class="text-[17px] font-bold text-white tracking-tight">Shop Baggy Categories</h2>
+          <p class="text-[11.5px] text-slate-400">Tap a category to watch live 3–5s video reels</p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/[0.05] text-slate-300 border border-white/10" id="activeFilterSummary">
+          Universal
+        </span>
       </div>
-      <p class="text-xs text-slate-400 mb-3.5">Pick a size to see only pants in that size.</p>
 
-      <!-- Size Pills -->
-      <div class="flex flex-wrap gap-2" id="sizePillsContainer">
-        <!-- Rendered dynamically via JS -->
+            <div class="grid grid-cols-2 gap-3" id="categoryGrid">
+        <!-- Rendered Dynamically -->
       </div>
     </section>
 
-    <!-- 4. SHOP BY CATEGORY (2-COLUMN UNIFORM GRID) -->
-    <section class="px-4 pt-7">
-      <div class="flex items-baseline justify-between mb-3.5">
-        <h2 class="text-[17px] font-bold text-white tracking-tight">Shop by category</h2>
-        <span class="text-xs font-medium text-slate-400" id="activeFilterSummary">Universal · all sizes</span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3" id="categoryGrid">
-        <!-- 6 Equal Category Cards Rendered Dynamically -->
-      </div>
-    </section>
-
-    <!-- 5. FOOTER WITH BANGLADESH DELIVERY INFO -->
-    <footer class="mt-9 px-5 pt-6 border-t border-white/[0.06] text-center">
-      <p class="text-[12.5px] font-medium text-slate-300">
+    <!-- 4. FOOTER -->
+    <footer class="mt-9 px-5 pt-5 border-t border-white/[0.06] text-center">
+      <p class="text-[12px] font-medium text-slate-300">
         Delivery: Inside Dhaka <span class="text-white font-semibold">৳80</span> · Outside Dhaka <span class="text-white font-semibold">৳130</span>
       </p>
-      <p class="text-[12px] text-slate-400 mt-1">
-        Cash on Delivery and Full Payment available.
-      </p>
-      <p class="text-[11px] text-slate-500 mt-4">
-        © 2025 BAGGY CO. — Export Quality Baggy Fits Only.
+      <p class="text-[11px] text-slate-500 mt-2">
+        © 2026 BAGGY CO. — 1-of-1 Live Stock • Ordered items vanish instantly
       </p>
     </footer>
   </div>
 
-  <!-- 6. FULL-SCREEN TIKTOK/REELS-STYLE SWIPE PRODUCT FEED OVERLAY -->
+  <!-- 5. FULL-SCREEN TIKTOK/REELS VIDEO FEED OVERLAY -->
   <div id="swipeFeedOverlay" class="fixed inset-0 z-40 hidden bg-[#060910]">
     <div class="max-w-[460px] mx-auto h-full relative bg-[#0B101B] shadow-2xl">
       
       <!-- Sticky Top Navigation Bar inside Swipe Feed -->
-      <div class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3.5 bg-gradient-to-b from-[#0B101B]/95 via-[#0B101B]/75 to-transparent">
+      <div class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3.5 bg-gradient-to-b from-[#0B101B]/95 via-[#0B101B]/70 to-transparent">
         <div class="flex items-center gap-3">
           <button type="button" onclick="closeSwipeFeed()" aria-label="Back to categories"
-            class="w-10 h-10 rounded-full bg-[#141C2B]/90 border border-white/10 flex items-center justify-center text-white active:scale-95 transition">
+            class="w-10 h-10 rounded-full bg-[#141C2B]/90 border border-white/15 flex items-center justify-center text-white active:scale-95 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
           <div>
-            <h3 class="text-[15px] font-bold text-white leading-tight" id="feedCategoryTitle">Black Baggy</h3>
-            <p class="text-[11px] text-slate-300" id="feedFilterSubtitle">Universal · All Sizes · Swipe</p>
+            <h3 class="text-[15px] font-bold text-white leading-tight" id="feedCategoryTitle">Wash Baggy</h3>
+            <p class="text-[11px] text-slate-300" id="feedFilterSubtitle">Universal · Swipe up for next</p>
           </div>
         </div>
-        <div class="bg-[#141C2B]/85 backdrop-blur-sm border border-white/10 px-3 py-1 rounded-full text-xs font-bold text-white" id="feedSlideCounter">
-          1 / 2
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openSizeGuide()"
+            class="bg-[#141C2B]/85 backdrop-blur-sm border border-white/15 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#F5B942]">
+            Size Guide
+          </button>
+          <div class="bg-[#141C2B]/85 backdrop-blur-sm border border-white/15 px-3 py-1 rounded-full text-xs font-bold text-white" id="feedSlideCounter">
+            1 / 3
+          </div>
         </div>
       </div>
 
       <!-- Vertical Snap Scroll Container -->
       <div id="reelContainer" class="reel-container no-scrollbar">
-        <!-- Product Slides Injected via JS -->
+        <!-- Product Video Slides Injected via JS -->
       </div>
     </div>
   </div>
 
-  <!-- 7. INTERACTIVE 'BAGGY FIT SIZE GUIDE' BOTTOM-SHEET MODAL -->
+  <!-- 6. FIXED 'BAGGY FIT SIZE GUIDE' BOTTOM-SHEET MODAL -->
   <div id="sizeGuideModal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeSizeGuide()" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0" id="sizeGuideBackdrop"></div>
-    <div class="max-w-[460px] mx-auto h-full flex items-end pointer-events-none">
-      <div id="sizeGuidePanel" class="sheet-panel pointer-events-auto w-full bg-[#141C2B] border-t border-white/10 rounded-t-3xl px-5 pt-3 pb-7 translate-y-full shadow-2xl">
-        <!-- Drag Handle -->
+    <div onclick="closeSizeGuide()" class="sheet-backdrop absolute inset-0 bg-black/80" id="sizeGuideBackdrop"></div>
+    <div class="max-w-[460px] mx-auto h-full flex items-end pointer-events-none relative z-10">
+      <div id="sizeGuidePanel" class="sheet-panel pointer-events-auto w-full bg-[#141C2B] border-t border-white/15 rounded-t-3xl px-5 pt-3 pb-7 shadow-2xl">
         <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-4"></div>
 
         <div class="flex items-start justify-between mb-1">
@@ -227,18 +253,17 @@
             <p class="text-xs text-slate-400">Measurements in inches (Relaxed Drop)</p>
           </div>
           <button type="button" onclick="closeSizeGuide()" 
-            class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-slate-300">
+            class="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/15 flex items-center justify-center text-slate-200">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        <!-- Measurements Table -->
-        <div class="mt-4 rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0B101B]/70">
+        <div class="mt-4 rounded-2xl overflow-hidden border border-white/[0.1] bg-[#0B101B]">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-white/[0.08] text-[12px] font-bold text-slate-300 bg-white/[0.02]">
+              <tr class="border-b border-white/[0.08] text-[12px] font-bold text-slate-300 bg-white/[0.03]">
                 <th class="py-3 px-3.5">Size</th>
                 <th class="py-3 px-3.5">Waist</th>
                 <th class="py-3 px-3.5">Thigh</th>
@@ -246,42 +271,12 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-white/[0.06] text-[13px] text-slate-200">
-              <tr>
-                <td class="py-2.5 px-3.5 font-bold text-white">28</td>
-                <td class="py-2.5 px-3.5">28"</td>
-                <td class="py-2.5 px-3.5">25"</td>
-                <td class="py-2.5 px-3.5">40"</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3.5 font-bold text-white">30</td>
-                <td class="py-2.5 px-3.5">30"</td>
-                <td class="py-2.5 px-3.5">26"</td>
-                <td class="py-2.5 px-3.5">40.5"</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3.5 font-bold text-white">32</td>
-                <td class="py-2.5 px-3.5">32"</td>
-                <td class="py-2.5 px-3.5">27"</td>
-                <td class="py-2.5 px-3.5">41"</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3.5 font-bold text-white">34</td>
-                <td class="py-2.5 px-3.5">34"</td>
-                <td class="py-2.5 px-3.5">28"</td>
-                <td class="py-2.5 px-3.5">41.5"</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3.5 font-bold text-white">36</td>
-                <td class="py-2.5 px-3.5">36"</td>
-                <td class="py-2.5 px-3.5">29"</td>
-                <td class="py-2.5 px-3.5">42"</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3.5 font-bold text-white">38</td>
-                <td class="py-2.5 px-3.5">38"</td>
-                <td class="py-2.5 px-3.5">30"</td>
-                <td class="py-2.5 px-3.5">42.5"</td>
-              </tr>
+              <tr><td class="py-2.5 px-3.5 font-bold text-white">28</td><td class="py-2.5 px-3.5">28"</td><td class="py-2.5 px-3.5">25"</td><td class="py-2.5 px-3.5">40"</td></tr>
+              <tr><td class="py-2.5 px-3.5 font-bold text-white">30</td><td class="py-2.5 px-3.5">30"</td><td class="py-2.5 px-3.5">26"</td><td class="py-2.5 px-3.5">40.5"</td></tr>
+              <tr><td class="py-2.5 px-3.5 font-bold text-white">32</td><td class="py-2.5 px-3.5">32"</td><td class="py-2.5 px-3.5">27"</td><td class="py-2.5 px-3.5">41"</td></tr>
+              <tr><td class="py-2.5 px-3.5 font-bold text-white">34</td><td class="py-2.5 px-3.5">34"</td><td class="py-2.5 px-3.5">28"</td><td class="py-2.5 px-3.5">41.5"</td></tr>
+              <tr><td class="py-2.5 px-3.5 font-bold text-white">36</td><td class="py-2.5 px-3.5">36"</td><td class="py-2.5 px-3.5">29"</td><td class="py-2.5 px-3.5">42"</td></tr>
+              <tr><td class="py-2.5 px-3.5 font-bold text-white">38</td><td class="py-2.5 px-3.5">38"</td><td class="py-2.5 px-3.5">30"</td><td class="py-2.5 px-3.5">42.5"</td></tr>
             </tbody>
           </table>
         </div>
@@ -289,30 +284,29 @@
         <p class="text-xs text-slate-400 mt-3 mb-4">Model is 5'10" wearing Size 32</p>
 
         <button type="button" onclick="closeSizeGuide()" 
-          class="w-full py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-[0.99] text-[#0B101B] font-extrabold text-sm transition shadow-lg">
+          class="w-full py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] text-[#0B101B] font-extrabold text-sm transition shadow-lg">
           Got It
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 8. INTERACTIVE 'QUICK ORDER' BOTTOM-SHEET CHECKOUT MODAL -->
+  <!-- 7. FIXED 'QUICK ORDER' BOTTOM-SHEET CHECKOUT MODAL -->
   <div id="orderModal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeOrderModal()" class="sheet-backdrop absolute inset-0 bg-black/80 backdrop-blur-xs opacity-0" id="orderBackdrop"></div>
-    <div class="max-w-[460px] mx-auto h-full flex items-end pointer-events-none">
-      <div id="orderPanel" class="sheet-panel pointer-events-auto w-full max-h-[92dvh] overflow-y-auto no-scrollbar bg-[#141C2B] border-t border-white/10 rounded-t-3xl px-5 pt-3 pb-7 translate-y-full shadow-2xl">
-        <!-- Drag Handle -->
+    <div onclick="closeOrderModal()" class="sheet-backdrop absolute inset-0 bg-black/80" id="orderBackdrop"></div>
+    <div class="max-w-[460px] mx-auto h-full flex items-end pointer-events-none relative z-10">
+      <div id="orderPanel" class="sheet-panel pointer-events-auto w-full max-h-[92dvh] overflow-y-auto no-scrollbar bg-[#141C2B] border-t border-white/15 rounded-t-3xl px-5 pt-3 pb-7 shadow-2xl">
         <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-3.5"></div>
 
         <!-- Checkout Form View -->
         <div id="orderFormView">
           <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#F5B942]">Express Checkout</span>
-              <h3 class="text-base font-extrabold text-white" id="orderProductTitle">Jet Black Relaxed Baggy</h3>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#F5B942]">1-of-1 Live Claim</span>
+              <h3 class="text-base font-extrabold text-white" id="orderProductTitle">Vintage Acid Wash Baggy</h3>
             </div>
             <button type="button" onclick="closeOrderModal()" 
-              class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-slate-300">
+              class="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-slate-200">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -320,21 +314,16 @@
           </div>
 
           <!-- Selected Product Summary Pill -->
-          <div class="mt-3.5 p-3 rounded-2xl bg-[#0B101B] border border-white/[0.06] flex items-center justify-between">
+          <div class="mt-3.5 p-3 rounded-2xl bg-[#0B101B] border border-white/[0.08] flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <img id="orderProductThumb" src="" alt="Selected Pant" class="w-12 h-14 rounded-xl object-cover object-bottom bg-slate-800">
+              <img id="orderProductThumb" src="" alt="Selected Pant" class="w-12 h-14 rounded-xl object-cover bg-slate-800">
               <div>
-                <p class="text-xs text-slate-400" id="orderProductSubtitle">100% Cotton • Heavyweight Fit</p>
-                <div class="flex items-center gap-2 mt-1">
-                  <label class="text-xs font-semibold text-slate-300">Size:</label>
-                  <select id="orderSizeSelect" class="bg-[#141C2B] text-white text-xs font-bold px-2.5 py-1 rounded-lg border border-white/15 focus:outline-none focus:border-[#F5B942]">
-                    <!-- Populated dynamically -->
-                  </select>
-                </div>
+                <p class="text-xs font-bold text-[#F5B942]" id="orderProductSizeBadge">Waist Size: 32"</p>
+                <p class="text-[11px] text-slate-400 mt-0.5" id="orderProductSubtitle">Heavyweight Denim • 1 Piece Left</p>
               </div>
             </div>
             <div class="text-right">
-              <span class="text-base font-black text-white" id="orderProductPrice">৳1,550</span>
+              <span class="text-base font-black text-white" id="orderProductPrice">৳1,650</span>
             </div>
           </div>
 
@@ -363,8 +352,7 @@
                     <div class="text-[11px] text-slate-400">Delivery ৳80</div>
                   </div>
                 </label>
-                <label
-                  class="cursor-pointer">
+                <label class="cursor-pointer">
                   <input type="radio" name="deliveryArea" value="130" onchange="updateOrderTotal()" class="peer sr-only">
                   <div class="p-2.5 rounded-xl bg-[#0B101B] border border-white/10 peer-checked:border-[#7BA7E1] peer-checked:bg-[#7BA7E1]/10 transition text-center">
                     <div class="text-xs font-bold text-white">Outside Dhaka</div>
@@ -380,560 +368,692 @@
                 class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#F5B942]">
             </div>
 
-            <!-- Payment Method -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Payment Method</label>
-              <div class="grid grid-cols-3 gap-2">
-                <label class="cursor-pointer">
-                  <input type="radio" name="paymentMethod" value="Cash on Delivery" checked class="peer sr-only">
-                  <div class="py-2 px-2 rounded-xl bg-[#0B101B] border border-white/10 peer-checked:border-[#F5B942] peer-checked:text-[#F5B942] text-slate-300 text-[11px] font-bold text-center transition">
-                    Cash on Delivery
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="paymentMethod" value="bKash" class="peer sr-only">
-                  <div class="py-2 px-2 rounded-xl bg-[#0B101B] border border-white/10 peer-checked:border-[#F5B942] peer-checked:text-[#F5B942] text-slate-300 text-[11px] font-bold text-center transition">
-                    bKash
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="paymentMethod" value="Nagad" class="peer sr-only">
-                  <div class="py-2 px-2 rounded-xl bg-[#0B101B] border border-white/10 peer-checked:border-[#F5B942] peer-checked:text-[#F5B942] text-slate-300 text-[11px] font-bold text-center transition">
-                    Nagad
-                  </div>
-                </label>
+            <!-- Dynamic Payment Rule Box (Configured by Seller: COD / Delivery Advance / 50% Advance) -->
+            <div class="p-3 rounded-2xl bg-[#0B101B] border border-[#F5B942]/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#F5B942]" id="paymentRuleTitle">
+                  Payment Policy
+                </span>
+                <span class="text-[11px] font-semibold text-slate-300" id="paymentRuleBadge">
+                  Full Cash on Delivery
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed" id="paymentRuleDesc">
+                Pay the full amount when you receive your parcel.
+              </p>
+
+              <!-- Show bKash/Nagad TxID input automatically if Advance is required -->
+              <div id="advancePaymentFields" class="hidden pt-2 border-t border-white/10 space-y-2">
+                <div class="flex items-center justify-between text-xs bg-[#141C2B] p-2.5 rounded-xl">
+                  <span class="text-slate-300">Send Money (bKash/Nagad):</span>
+                  <span class="font-extrabold text-[#F5B942]">01700-000000</span>
+                </div>
+                <input type="text" id="trxIdInput" placeholder="Enter bKash / Nagad TrxID *"
+                  class="w-full bg-[#141C2B] border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#F5B942]">
               </div>
             </div>
 
             <!-- Total Breakdown -->
-            <div class="pt-2 border-t border-white/[0.08] flex items-center justify-between text-sm">
-              <span class="text-slate-400">Total Payable (incl. delivery):</span>
-              <span class="text-lg font-black text-[#F5B942]" id="orderGrandTotal">৳1,630</span>
+            <div class="p-3 rounded-2xl bg-[#0B101B] border border-white/[0.08] space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-400">
+                <span>Pant Price</span>
+                <span id="summarySubtotal">৳1,650</span>
+              </div>
+              <div class="flex justify-between text-slate-400">
+                <span>Delivery Charge</span>
+                <span id="summaryDelivery">৳80</span>
+              </div>
+              <div class="flex justify-between font-bold text-white pt-1.5 border-t border-white/10">
+                <span>Total Bill</span>
+                <span id="summaryTotal">৳1,730</span>
+              </div>
+              <div class="flex justify-between font-extrabold text-[#F5B942] pt-1">
+                <span>Payable Now (Advance)</span>
+                <span id="summaryPayNow">৳0</span>
+              </div>
+              <div class="flex justify-between font-semibold text-emerald-400">
+                <span>Pay on Delivery (COD)</span>
+                <span id="summaryDueCOD">৳1,730</span>
+              </div>
             </div>
 
-            <button type="submit" 
-              class="w-full py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-[0.99] text-[#0B101B] font-extrabold text-sm transition shadow-lg">
-              Confirm Order
+            <button type="submit"
+              class="w-full py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-[0.98] text-[#0B101B] font-black text-sm transition shadow-lg">
+              Confirm Order & Lock Piece
             </button>
           </form>
         </div>
 
-        <!-- Instant Visual Order Confirmation View -->
+        <!-- Order Confirmed State -->
         <div id="orderSuccessView" class="hidden py-6 text-center">
-          <div class="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-3">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Order Confirmed</span>
-          <h3 class="text-xl font-black text-white mt-1">Thank You, <span id="confirmCustName">Customer</span>!</h3>
-          <p class="text-xs text-slate-300 mt-2 max-w-[300px] mx-auto leading-relaxed" id="confirmSummaryText">
-            Your order has been received. Our team will call you shortly to confirm dispatch.
+          <h3 class="text-xl font-black text-white">Order Locked!</h3>
+          <p class="text-xs text-slate-300 mt-1.5 max-w-[290px] mx-auto" id="orderSuccessMsg">
+            Your pant is reserved. Watch it vanish from the live rack now!
           </p>
-          <div class="mt-4 p-3 rounded-2xl bg-[#0B101B] border border-white/[0.06] text-xs text-slate-400" id="confirmOrderId">
-            Order ID: #BC-4829
-          </div>
-          <button type="button" onclick="closeOrderModal()" 
-            class="mt-6 w-full py-3.5 rounded-full bg-[#F5B942] text-[#0B101B] font-extrabold text-sm">
-            Continue Shopping
-          </button>
+          <div class="mt-4 p-3 rounded-2xl bg-[#0B101B] border border-white/10 text-left text-xs space-y-1" id="orderReceiptBox"></div>
         </div>
-
       </div>
     </div>
   </div>
 
+    <!-- 8. EASY SELLER / ADMIN PANEL (ADD PANTS + TOGGLE ORDER PAYMENT RULES) -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeAdminPanel()" class="sheet-backdrop absolute inset-0 bg-black/80" id="adminBackdrop"></div>
+    <div class="max-w-[460px] mx-auto h-full flex items-end pointer-events-none relative z-10">
+      <div id="adminPanel" class="sheet-panel pointer-events-auto w-full max-h-[92dvh] overflow-y-auto no-scrollbar bg-[#141C2B] border-t border-white/15 rounded-t-3xl px-5 pt-3 pb-8 shadow-2xl">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-3.5"></div>
+
+        <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#F5B942]">Store Control</span>
+            <h3 class="text-base font-extrabold text-white">Easy Product Entry & Checkout Rules</h3>
+          </div>
+          <button type="button" onclick="closeAdminPanel()" 
+            class="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-slate-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- SECTION A: ORDER PAYMENT SYSTEM SWITCHER -->
+        <div class="mt-4">
+          <label class="block text-xs font-bold text-white mb-2">1. Checkout Payment Mode (Switch Anytime)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setPaymentMode('COD')" data-paymode="COD"
+              class="paymode-btn p-2.5 rounded-xl border text-center transition">
+              <div class="text-xs font-extrabold">Full COD</div>
+              <div class="text-[10px] opacity-75 mt-0.5">৳0 Advance</div>
+            </button>
+            <button type="button" onclick="setPaymentMode('DELIVERY_ONLY')" data-paymode="DELIVERY_ONLY"
+              class="paymode-btn p-2.5 rounded-xl border text-center transition">
+              <div class="text-xs font-extrabold">Delivery Adv.</div>
+              <div class="text-[10px] opacity-75 mt-0.5">৳80 / ৳130 Adv.</div>
+            </button>
+            <button type="button" onclick="setPaymentMode('HALF_ADVANCE')" data-paymode="HALF_ADVANCE"
+              class="paymode-btn p-2.5 rounded-xl border text-center transition">
+              <div class="text-xs font-extrabold">50% Advance</div>
+              <div class="text-[10px] opacity-75 mt-0.5">Half Bill Adv.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION B: 1-MINUTE PRODUCT ENTRY FORM -->
+        <form id="addProductForm" onsubmit="handleAddProduct(event)" class="mt-5 pt-4 border-t border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-white">2. Add New Baggy Pant Reel</label>
+            <button type="button" onclick="restoreSoldItems()" class="text-[11px] font-semibold text-[#7BA7E1] hover:underline">
+              Restore Sold Items
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Category *</label>
+              <select id="newProdCategory" class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#F5B942]">
+                <option value="Wash Baggy">Wash Baggy</option>
+                <option value="Light Baggy">Light Baggy</option>
+                <option value="Black Baggy">Black Baggy</option>
+                <option value="Double Pocket Baggy">Double Pocket Baggy</option>
+                <option value="Parachute Baggy">Parachute Baggy</option>
+                <option value="Raw Denim Baggy">Raw Denim Baggy</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Fit Gender *</label>
+              <select id="newProdGender" class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#F5B942]">
+                <option value="Universal">Universal</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Pant Title *</label>
+            <input type="text" id="newProdTitle" required placeholder="e.g. Vintage Sand Wash Wide Pant"
+              class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#F5B942]">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Waist Size *</label>
+              <select id="newProdSize" class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#F5B942]">
+                <option value="28">28"</option>
+                <option value="30">30"</option>
+                <option value="32" selected>32"</option>
+                <option value="34">34"</option>
+                <option value="36">36"</option>
+                <option value="38">38"</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Price (BDT ৳) *</label>
+              <input type="number" id="newProdPrice" required value="1650" min="100"
+                class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#F5B942]">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">3–5s Video File (Phone Gallery) OR Video URL</label>
+            <input type="file" id="newProdVideoFile" accept="video/*"
+              class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#F5B942] file:text-[#0B101B] bg-[#0B101B] border border-white/10 rounded-xl p-1.5 mb-2">
+            <input type="url" id="newProdVideoUrl" placeholder="Or paste direct .mp4 video link (optional)"
+              class="w-full bg-[#0B101B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#F5B942]">
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 rounded-full bg-[#7BA7E1] hover:bg-[#8eb5e8] text-[#0B101B] font-extrabold text-xs transition shadow-lg">
+            + Publish Pant to Live Feed
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
     // ==========================================
-    // 1. PRODUCT & CATEGORY DATABASE
+    // 1. CATEGORIES & DEFAULT LIVE VIDEO INVENTORY
     // ==========================================
     const CATEGORIES = [
       {
-        id: 'washed',
-        name: 'Washed Baggy',
-        image: 'https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=700&q=85',
-        cropClass: 'object-[50%_75%]'
+        name: "Wash Baggy",
+        tag: "Vintage Fade",
+        image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80"
       },
       {
-        id: 'light',
-        name: 'Light Baggy',
-        image: 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=700&q=85',
-        cropClass: 'object-[50%_78%]'
+        name: "Light Baggy",
+        tag: "Ice & Cream",
+        image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80"
       },
       {
-        id: 'black',
-        name: 'Black Baggy',
-        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=700&q=85',
-        cropClass: 'object-[50%_72%]'
+        name: "Black Baggy",
+        tag: "Jet & Charcoal",
+        image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80"
       },
       {
-        id: 'double-pocket',
-        name: 'Double Pocket Baggy',
-        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=85',
-        cropClass: 'object-[50%_75%]'
+        name: "Double Pocket Baggy",
+        tag: "Heavy Utility",
+        image: "https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=600&q=80"
       },
       {
-        id: 'cargo',
-        name: 'Cargo Baggy',
-        image: 'https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=700&q=85',
-        cropClass: 'object-[50%_75%]'
+        name: "Parachute Baggy",
+        tag: "Drawstring Cuff",
+        image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=600&q=80"
       },
       {
-        id: 'ripped',
-        name: 'Ripped Baggy',
-        image: 'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=700&q=85',
-        cropClass: 'object-[50%_72%]'
+        name: "Raw Denim Baggy",
+        tag: "14oz Rigid",
+        image: "https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=600&q=80"
       }
     ];
 
-    const PRODUCTS = [
-            // Washed Baggy
-      {
-        id: 'w1',
-        category: 'washed',
-        title: 'Vintage Indigo Washed Baggy',
-        subtitle: '13.5oz Enzyme Wash • Relaxed Drop',
-        price: 1650,
-        genders: ['Male', 'Universal'],
-        sizes: ['28', '30', '32', '34', '36'],
-        image: 'https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'w2',
-        category: 'washed',
-        title: 'Charcoal Acid Wash Wide Denim',
-        subtitle: '100% Rigid Cotton • Street Fit',
-        price: 1750,
-        genders: ['Male', 'Female', 'Universal'],
-        sizes: ['28', '30', '32', '34', '38'],
-        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'w3',
-        category: 'washed',
-        title: 'Retro Fade Loose Denim',
-        subtitle: 'Soft Washed Twill • Wide Leg',
-        price: 1600,
-        genders: ['Female', 'Universal'],
-        sizes: ['28', '30', '32'],
-        image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=85'
-      },
-
-      // Light Baggy
-      {
-        id: 'l1',
-        category: 'light',
-        title: 'Ice Blue Cloud Baggy Denim',
-        subtitle: '12oz Light Wash • Airy Drape',
-        price: 1590,
-        genders: ['Male', 'Female', 'Universal'],
-        sizes: ['28', '30', '32', '34'],
-        image: 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'l2',
-        category: 'light',
-        title: 'Sandstone Ecru Wide Chino',
-        subtitle: '100% Brushed Cotton • Clean Hem',
-        price: 1550,
-        genders: ['Male', 'Universal'],
-        sizes: ['30', '32', '34', '36', '38'],
-        image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=85'
-      },
-
-      // Black Baggy
-      {
-        id: 'b1',
-        category: 'black',
-        title: 'Jet Black Relaxed Baggy',
-        subtitle: '100% Cotton • Heavyweight Fit',
-        price: 1550,
-        genders: ['Male', 'Female', 'Universal'],
-        sizes: ['28', '30', '32', '34', '36', '38'],
-        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'b2',
-        category: 'black',
-        title: 'Obsidian Denim Loose Straight',
-        subtitle: '14oz Sulfur Black • Deep Pockets',
-        price: 1690,
-        genders: ['Male', 'Universal'],
-        sizes: ['30', '32', '34', '36'],
-        image: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=85'
-      },
-
-      // Double Pocket Baggy
-      {
-        id: 'dp1',
-        category: 'double-pocket',
-        title: 'Utility Double-Knee Carpenter',
-        subtitle: 'Heavy Duck Canvas • Reinforced Stitch',
-        price: 1850,
-        genders: ['Male', 'Universal'],
-        sizes: ['28', '30', '32', '34', '36'],
-        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'dp2',
-        category: 'double-pocket',
-        title: 'Dual-Pocket Dark Indigo Workwear',
-        subtitle: '13oz Raw Denim • Boxy Silhouette',
-        price: 1790,
-        genders: ['Male', 'Female', 'Universal'],
-        sizes: ['28', '30', '32', '34'],
-        image: 'https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?auto=format&fit=crop&w=900&q=85'
-      },
-
-      // Cargo Baggy
-      {
-        id: 'c1',
-        category: 'cargo',
-        title: 'Olive Parachute 6-Pocket Cargo',
-        subtitle: 'Ripstop Cotton • Adjustable Ankle Cinch',
-        price: 1750,
-        genders: ['Male', 'Female', 'Universal'],
-        sizes: ['28', '30', '32', '34', '36', '38'],
-        image: 'https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'c2',
-        category: 'cargo',
-        title: 'Slate Tactical Wide Cargo',
-        subtitle: 'Heavy Twill • Gusseted Side Pockets',
-        price: 1800,
-        genders: ['Male', 'Universal'],
-        sizes: ['30', '32', '34', '36'],
-        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=85'
-      },
-
-      // Ripped Baggy
-      {
-        id: 'r1',
-        category: 'ripped',
-        title: 'Distressed Knee Street Baggy',
-        subtitle: '13oz Vintage Blue • Hand-Frayed Cuts',
-        price: 1720,
-        genders: ['Male', 'Female', 'Universal'],
-        sizes: ['28', '30', '32', '34'],
-        image: 'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=900&q=85'
-      },
-      {
-        id: 'r2',
-        category: 'ripped',
-        title: 'Shredded Slash Wide Denim',
-        subtitle: '100% Cotton • Raw Stacked Hem',
-        price: 1780,
-        genders: ['Female', 'Universal'],
-        sizes: ['28', '30', '32', '36'],
-        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85'
-      }
+    // Sample looping short video clips (auto-play muted 3-5s feel) + fallback poster
+    const SAMPLE_VIDEOS = [
+      "https://assets.mixkit.co/videos/preview/mixkit-man-walking-in-a-city-street-42921-large.mp4",
+      "https://assets.mixkit.co/videos/preview/mixkit-young-man-in-streetwear-posing-42918-large.mp4",
+      "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-down-the-street-in-a-casual-outfit-42925-large.mp4"
     ];
 
-    const SIZES = ['All sizes', '28', '30', '32', '34', '36', '38'];
+    const DEFAULT_PRODUCTS = [
+      { id: "p1", category: "Wash Baggy", gender: "Universal", title: "Acid Enzyme Wash Baggy", size: "32", price: 1650, video: SAMPLE_VIDEOS[0], poster: CATEGORIES[0].image, sold: false },
+      { id: "p2", category: "Wash Baggy", gender: "Male", title: "Dirty Mud Tint Wash Baggy", size: "34", price: 1750, video: SAMPLE_VIDEOS[1], poster: CATEGORIES[0].image, sold: false },
+      { id: "p3", category: "Light Baggy", gender: "Universal", title: "Ice Blue Summer Loose Pant", size: "30", price: 1550, video: SAMPLE_VIDEOS[2], poster: CATEGORIES[1].image, sold: false },
+      { id: "p4", category: "Light Baggy", gender: "Female", title: "Ecru Cream Wide Leg Baggy", size: "28", price: 1590, video: SAMPLE_VIDEOS[2], poster: CATEGORIES[1].image, sold: false },
+      { id: "p5", category: "Black Baggy", gender: "Universal", title: "Jet Black Super Baggy Denim", size: "32", price: 1650, video: SAMPLE_VIDEOS[0], poster: CATEGORIES[2].image, sold: false },
+      { id: "p6", category: "Black Baggy", gender: "Male", title: "Washed Charcoal Skate Baggy", size: "36", price: 1690, video: SAMPLE_VIDEOS[1], poster: CATEGORIES[2].image, sold: false },
+      { id: "p7", category: "Double Pocket Baggy", gender: "Universal", title: "6-Pocket Tactical Cargo Baggy", size: "32", price: 1850, video: SAMPLE_VIDEOS[1], poster: CATEGORIES[3].image, sold: false },
+      { id: "p8", category: "Double Pocket Baggy", gender: "Male", title: "Twin Flap Carpenter Baggy", size: "34", price: 1890, video: SAMPLE_VIDEOS[0], poster: CATEGORIES[3].image, sold: false },
+      { id: "p9", category: "Parachute Baggy", gender: "Universal", title: "Olive Nylon Parachute Baggy", size: "30", price: 1490, video: SAMPLE_VIDEOS[2], poster: CATEGORIES[4].image, sold: false },
+      { id: "p10", category: "Raw Denim Baggy", gender: "Universal", title: "14oz Indigo Selvedge Baggy", size: "32", price: 1950, video: SAMPLE_VIDEOS[0], poster: CATEGORIES[5].image, sold: false }
+    ];
 
     // ==========================================
-    // 2. APPLICATION STATE
+    // 2. STATE MANAGEMENT (LOCAL STORAGE SYNC)
     // ==========================================
-        let state = {
-      gender: 'Universal',
-      size: 'All sizes',
+    let state = {
+      gender: "Universal",
+      paymentMode: localStorage.getItem("baggy_pay_mode") || "COD", // 'COD' | 'DELIVERY_ONLY' | 'HALF_ADVANCE'
+      products: JSON.parse(localStorage.getItem("baggy_products_v2")) || DEFAULT_PRODUCTS,
       activeCategory: null,
-      selectedProductForOrder: null
+      selectedProduct: null
     };
 
-    // ==========================================
-    // 3. FILTER & HOME GRID RENDERING
-    // ==========================================
-    function getFilteredProducts(categoryId) {
-      return PRODUCTS.filter(item => {
-        const matchCat = item.category === categoryId;
-        const matchGender = item.genders.includes(state.gender);
-        const matchSize = state.size === 'All sizes' || item.sizes.includes(state.size);
-        return matchCat && matchGender && matchSize;
-      });
+    function saveProducts() {
+      localStorage.setItem("baggy_products_v2", JSON.stringify(state.products));
     }
 
+    // ==========================================
+    // 3. HOME RENDERING (GENDER + CATEGORIES)
+    // ==========================================
     function setGender(gender) {
       state.gender = gender;
-      document.querySelectorAll('.gender-btn').forEach(btn => {
-        if (btn.dataset.gender === gender) {
-          btn.className = 'gender-btn py-2 text-xs font-bold rounded-full transition-all duration-200 bg-[#7BA7E1] text-[#0B101B] shadow-sm';
-        } else {
-          btn.className = 'gender-btn py-2 text-xs font-semibold rounded-full transition-all duration-200 text-slate-400 hover:text-white';
-        }
+      document.querySelectorAll(".gender-btn").forEach(btn => {
+        const isSelected = btn.dataset.gender === gender;
+        btn.className = isSelected
+          ? "gender-btn py-2 text-xs font-bold rounded-full transition-all duration-200 bg-[#7BA7E1] text-[#0B101B] shadow-sm"
+          : "gender-btn py-2 text-xs font-semibold rounded-full transition-all duration-200 text-slate-400 hover:text-white";
       });
+      document.getElementById("activeFilterSummary").textContent = gender;
       renderCategories();
     }
 
-    function setSize(size) {
-      state.size = size;
-      renderSizePills();
-      renderCategories();
-    }
-
-    function renderSizePills() {
-      const container = document.getElementById('sizePillsContainer');
-      container.innerHTML = SIZES.map(sz => {
-        const isActive = state.size === sz;
-        return `
-          <button type="button" onclick="setSize('${sz}')"
-            class="px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 ${
-              isActive 
-                ? 'bg-white text-[#0B101B] shadow-md scale-[1.02]' 
-                : 'bg-[#141C2B] text-slate-300 border border-white/[0.08] hover:border-white/25'
-            }">
-            ${sz}
-          </button>
-        `;
-      }).join('');
+    function getFilteredProducts(categoryName) {
+      return state.products.filter(p => {
+        if (p.sold) return false;
+        if (p.category !== categoryName) return false;
+        if (state.gender === "Universal") return true;
+        return p.gender === state.gender || p.gender === "Universal";
+      });
     }
 
     function renderCategories() {
-      const summaryEl = document.getElementById('activeFilterSummary');
-      summaryEl.textContent = `${state.gender} · ${state.size === 'All sizes' ? 'all sizes' : 'size ' + state.size}`;
-
-      const grid = document.getElementById('categoryGrid');
+      const grid = document.getElementById("categoryGrid");
       grid.innerHTML = CATEGORIES.map(cat => {
-        const matchingItems = getFilteredProducts(cat.id);
-        const count = matchingItems.length;
-
+        const availableCount = getFilteredProducts(cat.name).length;
         return `
-          <button type="button" onclick="openCategoryFeed('${cat.id}')"
-            class="group text-left bg-[#141C2B] rounded-2xl overflow-hidden border border-white/[0.07] hover:border-white/20 active:scale-[0.98] transition-all duration-200 flex flex-col shadow-lg">
-            <!-- Tightly Framed Pants Fit Image (Waist to Sneakers) -->
-            <div class="w-full aspect-[4/4.2] bg-[#0e1522] overflow-hidden relative">
-              <img 
-                src="${cat.image}" 
-                onerror="this.src='https://placehold.co/400x420/141C2B/F8FAFC?text=${encodeURIComponent(cat.name)}'"
-                alt="${cat.name}" 
-                class="w-full h-full object-cover ${cat.cropClass} group-hover:scale-105 transition-transform duration-500"
-              />
-              <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#141C2B] to-transparent opacity-60"></div>
+          <button type="button" onclick="openSwipeFeed('${cat.name}')"
+            class="group relative h-[185px] rounded-2xl overflow-hidden bg-[#141C2B] border border-white/[0.08] text-left active:scale-[0.98] transition shadow-lg">
+            <img src="${cat.image}" alt="${cat.name}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-85">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B101B] via-[#0B101B]/45 to-transparent"></div>
+
+            <!-- Live Reel Badge -->
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 bg-[#0B101B]/80 backdrop-blur-md border border-white/10 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full ${availableCount > 0 ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+              <span class="text-[10px] font-bold text-white">${availableCount} Live</span>
             </div>
-            
-            <!-- Card Footer -->
-            <div class="p-3 flex items-center justify-between gap-1.5 flex-1">
-              <span class="text-[13px] font-bold text-white leading-tight line-clamp-2">${cat.name}</span>
-              <span class="shrink-0 text-[10.5px] font-semibold px-2 py-1 rounded-full ${
-                count > 0 
-                  ? 'bg-[#7BA7E1]/15 text-[#7BA7E1] border border-[#7BA7E1]/25' 
-                  : 'bg-white/5 text-slate-500'
-              }">
-                ${count} available
-              </span>
+
+            <div class="absolute bottom-3 left-3 right-3">
+              <span class="text-[10px] font-semibold text-[#F5B942] uppercase tracking-wider">${cat.tag}</span>
+              <h3 class="text-[15px] font-extrabold text-white leading-snug mt-0.5">${cat.name}</h3>
             </div>
           </button>
         `;
-      }).join('');
+      }).join("");
     }
 
     // ==========================================
-        // 4. FULL-SCREEN TIKTOK/REELS SWIPE FEED
+    // 4. FULLSCREEN 3-5s VIDEO SWIPE REEL FEED
     // ==========================================
-    function openCategoryFeed(categoryId) {
-      const cat = CATEGORIES.find(c => c.id === categoryId);
-      let items = getFilteredProducts(categoryId);
+    let reelObserver = null;
 
-      // Fallback if strict filter has 0 items: show all items in category so user never hits a dead end
-      let showingFallback = false;
-      if (items.length === 0) {
-        items = PRODUCTS.filter(p => p.category === categoryId);
-        showingFallback = true;
-      }
+    function openSwipeFeed(categoryName) {
+      state.activeCategory = categoryName;
+      const items = getFilteredProducts(categoryName);
 
-      state.activeCategory = cat;
-      document.getElementById('feedCategoryTitle').textContent = cat.name;
-      document.getElementById('feedFilterSubtitle').textContent = showingFallback
-        ? `Showing all ${cat.name} · Swipe`
-        : `${state.gender} · ${state.size} · Swipe`;
-      document.getElementById('feedSlideCounter').textContent = `1 / ${items.length}`;
+      document.getElementById("feedCategoryTitle").textContent = categoryName;
+      document.getElementById("feedFilterSubtitle").textContent = `${state.gender} · Swipe up for next`;
+      document.getElementById("swipeFeedOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
 
-      const reelContainer = document.getElementById('reelContainer');
-      reelContainer.innerHTML = items.map((prod, idx) => {
-        const displaySize = state.size !== 'All sizes' && prod.sizes.includes(state.size)
-          ? state.size
-          : prod.sizes[1] || prod.sizes[0];
-
-        return `
-          <div class="reel-slide" data-index="${idx}">
-            <img 
-              src="${prod.image}" 
-              onerror="this.src='https://placehold.co/600x900/0B101B/F8FAFC?text=${encodeURIComponent(prod.title)}'"
-              alt="${prod.title}" 
-              class="w-full h-full object-cover object-center"
-            />
-
-            <!-- Dark Bottom Gradient Overlay for Crisp Readability -->
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0B101B] via-[#0B101B]/55 to-transparent pointer-events-none"></div>
-
-            <!-- Bottom Product Info & Unobstructed Order CTA -->
-            <div class="absolute inset-x-0 bottom-0 px-5 pb-7 pt-16 flex flex-col justify-end">
-              <div class="mb-3">
-                <h4 class="text-xl font-black text-white tracking-tight leading-snug">${prod.title}</h4>
-                <p class="text-xs text-slate-300 font-medium mt-0.5">${prod.subtitle}</p>
-              </div>
-
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <div class="flex items-baseline gap-1.5">
-                    <span class="text-[11px] font-bold tracking-wider text-slate-300 uppercase">SIZE</span>
-                    <span class="text-xl font-black text-white">${displaySize}</span>
-                  </div>
-                  <div class="text-2xl font-black text-white tracking-tight mt-0.5">
-                    ৳${prod.price.toLocaleString()}
-                  </div>
-                </div>
-
-                <!-- Prominent Warm Yellow-Gold Order Button -->
-                <button type="button" onclick="openOrderModal('${prod.id}', '${displaySize}')"
-                  class="px-8 py-3.5 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-95 text-[#0B101B] font-extrabold text-[15px] shadow-[0_8px_25px_rgba(245,185,66,0.35)] transition">
-                  Order
-                </button>
-              </div>
-
-              <!-- Swipe Up Indicator -->
-              ${items.length > 1 ? `
-                <div class="mt-4 text-center animate-swipe pointer-events-none">
-                  <span class="text-[11px] font-medium text-slate-300/90 tracking-wide">
-                    ${idx < items.length - 1 ? 'Swipe up for next ⌃' : 'End of collection'}
-                  </span>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Reset scroll & show overlay
-      reelContainer.scrollTop = 0;
-      document.getElementById('swipeFeedOverlay').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-
-      // Track active slide index on scroll
-      reelContainer.onscroll = () => {
-        const slideHeight = reelContainer.clientHeight;
-        if (slideHeight > 0) {
-          const currentIndex = Math.round(reelContainer.scrollTop / slideHeight) + 1;
-          document.getElementById('feedSlideCounter').textContent = `${Math.min(currentIndex, items.length)} / ${items.length}`;
-        }
-      };
+      renderReelSlides(items);
     }
 
     function closeSwipeFeed() {
-      document.getElementById('swipeFeedOverlay').classList.add('hidden');
-      document.body.style.overflow = '';
+      document.getElementById("swipeFeedOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+      // Pause all videos when closing feed
+      document.querySelectorAll("#reelContainer video").forEach(v => v.pause());
+      renderCategories();
+    }
+
+    function renderReelSlides(items) {
+      const container = document.getElementById("reelContainer");
+      const counter = document.getElementById("feedSlideCounter");
+
+      if (items.length === 0) {
+        counter.textContent = "0 / 0";
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center px-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-white/[0.06] flex items-center justify-center text-slate-400 mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+              </svg>
+            </div>
+            <h4 class="text-lg font-extrabold text-white">All Pieces Sold Out!</h4>
+            <p class="text-xs text-slate-400 mt-1 mb-5">Every ${state.activeCategory} in ${state.gender} has been claimed.</p>
+            <button type="button" onclick="closeSwipeFeed()"
+              class="px-6 py-3 rounded-full bg-[#F5B942] text-[#0B101B] font-extrabold text-xs">
+              Browse Other Categories
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      counter.textContent = `1 / ${items.length}`;
+
+      container.innerHTML = items.map((item, idx) => `
+        <div class="reel-slide" id="slide-${item.id}" data-index="${idx + 1}" data-total="${items.length}">
+          <!-- 3-5 Second Auto-Looping Video Clip -->
+          <video 
+            src="${item.video}" 
+            poster="${item.poster}"
+            class="w-full h-full object-cover"
+            autoplay loop muted playsinline preload="metadata"
+            ontimeupdate="if(this.currentTime > 4.8) this.currentTime = 0;">
+          </video>
+
+          <!-- Clean Gradient Vignette for Sharp Readability -->
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0B101B] via-transparent to-[#0B101B]/45 pointer-events-none"></div>
+
+          <!-- Top-Left Size Pill Floating Directly Over Video -->
+          <div class="absolute top-20 left-4 z-20 flex items-center gap-2">
+            <div class="px-3.5 py-1.5 rounded-full bg-[#0B101B]/85 backdrop-blur-md border border-[#F5B942]/50 shadow-lg flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#F5B942] animate-pulse"></span>
+              <span class="text-xs font-black text-white tracking-wide">SIZE ${item.size}"</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-[11px] font-semibold text-slate-200 border border-white/10">
+              ${item.gender}
+            </span>
+          </div>
+
+          <!-- Bottom Minimal Overlay: Title, Price & Direct Order CTA Only -->
+          <div class="absolute bottom-7 left-4 right-4 z-20">
+            <div class="flex items-end justify-between gap-3 mb-4">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F5B942] mb-1">
+                  1 Piece Left • Instant Vanish on Order
+                </span>
+                <h2 class="text-xl font-black text-white leading-tight">${item.title}</h2>
+                <p class="text-xs text-slate-300 mt-0.5">Waist: <strong class="text-white">${item.size} inches</strong> · Relaxed Baggy Cut</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-2xl font-black text-white">৳${item.price.toLocaleString()}</div>
+              </div>
+            </div>
+
+            <!-- Direct Order Action Button -->
+            <button type="button" onclick="openOrderModal('${item.id}')"
+              class="w-full py-4 rounded-full bg-[#F5B942] hover:bg-[#f7c359] active:scale-[0.98] text-[#0B101B] font-black text-sm tracking-wide transition shadow-[0_10px_30px_rgba(245,185,66,0.35)] flex items-center justify-center gap-2">
+              <span>Order Now — Size ${item.size}"</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+
+            ${idx < items.length - 1 ? `
+              <div class="text-center mt-3 animate-swipe pointer-events-none">
+                <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-300/80">
+                  ↑ Swipe up for next pant
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join("");
+
+      setupReelObserver();
+    }
+
+    function setupReelObserver() {
+      if (reelObserver) reelObserver.disconnect();
+      const slides = document.querySelectorAll(".reel-slide");
+      const counter = document.getElementById("feedSlideCounter");
+
+      reelObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector("video");
+          if (entry.isIntersecting) {
+            counter.textContent = `${entry.target.dataset.index} / ${entry.target.dataset.total}`;
+            if (video) {
+              video.currentTime = 0;
+              video.play().catch(() => {});
+            }
+          } else {
+            if (video) video.pause();
+          }
+        });
+      }, { threshold: 0.65 });
+
+      slides.forEach(s => reelObserver.observe(s));
     }
 
     // ==========================================
-    // 5. SIZE GUIDE BOTTOM-SHEET MODAL
+    // 5. FIXED BOTTOM SHEET HELPERS (NO BLANK BUG)
     // ==========================================
-    function openSizeGuide() {
-      const modal = document.getElementById('sizeGuideModal');
-      const backdrop = document.getElementById('sizeGuideBackdrop');
-      const panel = document.getElementById('sizeGuidePanel');
+    function showBottomSheet(modalId, backdropId, panelId) {
+      const modal = document.getElementById(modalId);
+      const backdrop = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
 
-      modal.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-y-full');
-      });
+      modal.classList.remove("hidden");
+      // Force browser reflow so CSS transition animates smoothly from translateY(100%) to 0
+      void modal.offsetWidth;
+      backdrop.classList.add("active");
+      panel.classList.add("active");
     }
 
-    function closeSizeGuide() {
-      const modal = document.getElementById('sizeGuideModal');
-      const backdrop = document.getElementById('sizeGuideBackdrop');
-      const panel = document.getElementById('sizeGuidePanel');
+    function hideBottomSheet(modalId, backdropId, panelId) {
+      const modal = document.getElementById(modalId);
+      const backdrop = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
 
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-y-full');
+      backdrop.classList.remove("active");
+      panel.classList.remove("active");
       setTimeout(() => {
-        modal.classList.add('hidden');
+        modal.classList.add("hidden");
       }, 300);
     }
 
-    // ==========================================
-    // 6. QUICK ORDER CHECKOUT MODAL
-    // ==========================================
-    function openOrderModal(productId, defaultSize) {
-      const prod = PRODUCTS.find(p => p.id === productId);
-      if (!prod) return;
+    function openSizeGuide() {
+      showBottomSheet("sizeGuideModal", "sizeGuideBackdrop", "sizeGuidePanel");
+    }
 
-      state.selectedProductForOrder = prod;
+    function closeSizeGuide() {
+      hideBottomSheet("sizeGuideModal", "sizeGuideBackdrop", "sizeGuidePanel");
+    }
+
+    // ==========================================
+    // 6. ORDER CHECKOUT + DYNAMIC PAYMENT MODES
+    // ==========================================
+    function openOrderModal(productId) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+
+      state.selectedProduct = product;
 
       // Reset views
-      document.getElementById('orderFormView').classList.remove('hidden');
-      document.getElementById('orderSuccessView').classList.add('hidden');
+      document.getElementById("orderFormView").classList.remove("hidden");
+      document.getElementById("orderSuccessView").classList.add("hidden");
 
-      // Populate product info
-      document.getElementById('orderProductTitle').textContent = prod.title;
-      document.getElementById('orderProductSubtitle').textContent = prod.subtitle;
-      document.getElementById('orderProductThumb').src = prod.image;
-      document.getElementById('orderProductPrice').textContent = `৳${prod.price.toLocaleString()}`;
-
-      const sizeSelect = document.getElementById('orderSizeSelect');
-      sizeSelect.innerHTML = prod.sizes.map(sz => 
-        `<option value="${sz}" ${sz === defaultSize ? 'selected' : ''}>Waist ${sz}"</option>`
-      ).join('');
+      // Populate details
+      document.getElementById("orderProductTitle").textContent = product.title;
+      document.getElementById("orderProductThumb").src = product.poster;
+      document.getElementById("orderProductSizeBadge").textContent = `Waist Size: ${product.size}"`;
+      document.getElementById("orderProductSubtitle").textContent = `${product.category} · ${product.gender}`;
+      document.getElementById("orderProductPrice").textContent = `৳${product.price.toLocaleString()}`;
 
       updateOrderTotal();
+      showBottomSheet("orderModal", "orderBackdrop", "orderPanel");
+    }
 
-      const modal = document.getElementById('orderModal');
-      const backdrop = document.getElementById('orderBackdrop');
-      const panel = document.getElementById('orderPanel');
-
-      modal.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-y-full');
-      });
+    function closeOrderModal() {
+      hideBottomSheet("orderModal", "orderBackdrop", "orderPanel");
     }
 
     function updateOrderTotal() {
-      if (!state.selectedProductForOrder) return;
-            const deliveryInput = document.querySelector('input[name="deliveryArea"]:checked');
-      const deliveryFee = deliveryInput ? parseInt(deliveryInput.value, 10) : 80;
-      const grandTotal = state.selectedProductForOrder.price + deliveryFee;
-      document.getElementById('orderGrandTotal').textContent = `৳${grandTotal.toLocaleString()}`;
+      if (!state.selectedProduct) return;
+      const price = state.selectedProduct.price;
+      const deliveryRadio = document.querySelector('input[name="deliveryArea"]:checked');
+      const delivery = deliveryRadio ? parseInt(deliveryRadio.value, 10) : 80;
+      const total = price + delivery;
+
+      let payNow = 0;
+      let ruleBadge = "";
+      let ruleDesc = "";
+      const advanceFields = document.getElementById("advancePaymentFields");
+      const trxInput = document.getElementById("trxIdInput");
+
+      if (state.paymentMode === "COD") {
+        payNow = 0;
+        ruleBadge = "Full Cash on Delivery";
+        ruleDesc = "No advance needed. Pay full bill when the rider delivers your pant.";
+        advanceFields.classList.add("hidden");
+        trxInput.required = false;
+      } else if (state.paymentMode === "DELIVERY_ONLY") {
+        payNow = delivery;
+        ruleBadge = "Delivery Charge Advance";
+        ruleDesc = `Pay only the delivery charge (৳${delivery}) now to confirm your 1-of-1 piece.`;
+        advanceFields.classList.remove("hidden");
+        trxInput.required = true;
+      } else if (state.paymentMode === "HALF_ADVANCE") {
+        payNow = Math.round(total * 0.5);
+        ruleBadge = "50% Advance Required";
+        ruleDesc = `Pay 50% (৳${payNow.toLocaleString()}) now via bKash/Nagad, remaining 50% on delivery.`;
+        advanceFields.classList.remove("hidden");
+        trxInput.required = true;
+      }
+
+      const dueCod = total - payNow;
+
+      document.getElementById("paymentRuleBadge").textContent = ruleBadge;
+      document.getElementById("paymentRuleDesc").textContent = ruleDesc;
+      document.getElementById("summarySubtotal").textContent = `৳${price.toLocaleString()}`;
+      document.getElementById("summaryDelivery").textContent = `৳${delivery}`;
+      document.getElementById("summaryTotal").textContent = `৳${total.toLocaleString()}`;
+      document.getElementById("summaryPayNow").textContent = `৳${payNow.toLocaleString()}`;
+      document.getElementById("summaryDueCOD").textContent = `৳${dueCod.toLocaleString()}`;
     }
 
     function submitOrder(e) {
       e.preventDefault();
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const size = document.getElementById('orderSizeSelect').value;
-      const payment = document.querySelector('input[name="paymentMethod"]:checked').value;
-      const total = document.getElementById('orderGrandTotal').textContent;
+      if (!state.selectedProduct) return;
 
-      const randomOrderId = '#BC-' + Math.floor(1000 + Math.random() * 9000);
+      const product = state.selectedProduct;
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const delivery = parseInt(document.querySelector('input[name="deliveryArea"]:checked').value, 10);
+      const total = product.price + delivery;
 
-      document.getElementById('confirmCustName').textContent = name;
-      document.getElementById('confirmSummaryText').textContent = 
-        `Your order for ${state.selectedProductForOrder.title} (Size ${size}) via ${payment} (${total}) is confirmed. We will contact ${phone} shortly.`;
-      document.getElementById('confirmOrderId').textContent = `Order Reference: ${randomOrderId}`;
+      let payNow = 0;
+      if (state.paymentMode === "DELIVERY_ONLY") payNow = delivery;
+      if (state.paymentMode === "HALF_ADVANCE") payNow = Math.round(total * 0.5);
 
-      document.getElementById('orderFormView').classList.add('hidden');
-      document.getElementById('orderSuccessView').classList.remove('hidden');
-    }
+      // Show confirmation view inside modal
+      document.getElementById("orderFormView").classList.add("hidden");
+      document.getElementById("orderSuccessView").classList.remove("hidden");
+      document.getElementById("orderReceiptBox").innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Item:</span><span class="text-white font-bold">${product.title} (Size ${product.size}")</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Customer:</span><span class="text-white">${name} (${phone})</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Address:</span><span class="text-white text-right max-w-[60%]">${address}</span></div>
+        <div class="flex justify-between pt-1 border-t border-white/10"><span class="text-slate-400">Paid Advance:</span><span class="text-[#F5B942] font-bold">৳${payNow.toLocaleString()}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Due on Delivery:</span><span class="text-emerald-400 font-bold">৳${(total - payNow).toLocaleString()}</span></div>
+      `;
 
-    function closeOrderModal() {
-      const modal = document.getElementById('orderModal');
-      const backdrop = document.getElementById('orderBackdrop');
-      const panel = document.getElementById('orderPanel');
+      // Mark product as sold
+      product.sold = true;
+      saveProducts();
 
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-y-full');
+      // Close modal after 1.6s and trigger live VANISH animation on the reel slide!
       setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 300);
+        closeOrderModal();
+        triggerProductVanishAnimation(product.id);
+      }, 1600);
     }
 
-    // Initialize UI on Load
-    window.addEventListener('DOMContentLoaded', () => {
-      renderSizePills();
+    function triggerProductVanishAnimation(productId) {
+      const slideEl = document.getElementById(`slide-${productId}`);
+      if (!slideEl) return;
+
+      // Apply dramatic dissolve/fly-away animation so customer sees it vanish live
+      slideEl.classList.add("slide-vanishing");
+
+      setTimeout(() => {
+        const remainingItems = getFilteredProducts(state.activeCategory);
+        renderReelSlides(remainingItems);
+        renderCategories();
+      }, 650);
+    }
+
+    // ==========================================
+    // 7. SELLER / ADMIN PANEL (EASY ENTRY & RULES)
+    // ==========================================
+    function openAdminPanel() {
+      updatePayModeButtons();
+      showBottomSheet("adminModal", "adminBackdrop", "adminPanel");
+    }
+
+    function closeAdminPanel() {
+      hideBottomSheet("adminModal", "adminBackdrop", "adminPanel");
+    }
+
+    function setPaymentMode(mode) {
+      state.paymentMode = mode;
+      localStorage.setItem("baggy_pay_mode", mode);
+      updatePayModeButtons();
+    }
+
+    function updatePayModeButtons() {
+      document.querySelectorAll(".paymode-btn").forEach(btn => {
+        const active = btn.dataset.paymode === state.paymentMode;
+        btn.className = active
+          ? "paymode-btn p-2.5 rounded-xl border border-[#F5B942] bg-[#F5B942]/15 text-[#F5B942] text-center transition"
+          : "paymode-btn p-2.5 rounded-xl border border-white/10 bg-[#0B101B] text-slate-300 text-center transition";
+      });
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const category = document.getElementById("newProdCategory").value;
+      const gender = document.getElementById("newProdGender").value;
+      const title = document.getElementById("newProdTitle").value.trim();
+      const size = document.getElementById("newProdSize").value;
+      const price = parseInt(document.getElementById("newProdPrice").value, 10);
+      const fileInput = document.getElementById("newProdVideoFile");
+      const urlInput = document.getElementById("newProdVideoUrl").value.trim();
+
+      const catObj = CATEGORIES.find(c => c.name === category) || CATEGORIES[0];
+      let videoSrc = urlInput || SAMPLE_VIDEOS[Math.floor(Math.random() * SAMPLE_VIDEOS.length)];
+
+      // If seller picked a video directly from phone gallery, create instant local ObjectURL
+      if (fileInput.files && fileInput.files[0]) {
+        videoSrc = URL.createObjectURL(fileInput.files[0]);
+      }
+
+      const newProduct = {
+        id: "p_" + Date.now(),
+        category,
+        gender,
+        title,
+        size,
+        price,
+        video: videoSrc,
+        poster: catObj.image,
+        sold: false
+      };
+
+      state.products.unshift(newProduct);
+      saveProducts();
       renderCategories();
-    });
+
+      document.getElementById("addProductForm").reset();
+      closeAdminPanel();
+
+      // Immediately open the category reel so seller sees their newly added pant
+      setGender(gender === "Universal" ? "Universal" : gender);
+      openSwipeFeed(category);
+    }
+
+    function restoreSoldItems() {
+      state.products.forEach(p => p.sold = false);
+      saveProducts();
+      renderCategories();
+      alert("All sold-out baggy pants have been restored to live stock!");
+    }
+
+    // Initialize App
+    renderCategories();
   </script>
-  </body>
+</body>
 </html>
-```
